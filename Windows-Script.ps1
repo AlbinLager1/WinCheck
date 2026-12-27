@@ -1,9 +1,25 @@
 #Windows-Script checks the current windows settings in relation to what might have to be changed for proper security
 
-param (
-    [switch]$Help,
-    [switch]$Version
+## Params for Version and Help flags
+param ([switch]$Version,
+       [switch]$Help
 )
+$ErrorActionPreference = "Stop"
+## Report.txt file 
+$report = "report.txt"
+       
+function Write-Result{
+    param ([STRING]$reportText
+
+    )
+
+
+}
+if ($Version)
+{
+    "Windows-Script.ps1 V1.0"
+    exit 0
+}
 
 if ($Help)
 {
@@ -14,85 +30,165 @@ if ($Help)
     ".\Windows-Script.ps1          Runs the script"
     ".\Windows-Script.ps1 -Help    Shows the help output"
     ".\Windows-Script.ps1 -Version Shows the current version"
-
     exit 0
 }
 
-if ($Version)
+## If condition to check whether the user is executing the script on Windows
+if ($env:OS -ne "WINDOWS_NT")
 {
-    "Windows-Script v1.0"
-    exit 0
+    "[ERROR] This script can only be executed on Windows" 
+    exit 1
 }
 
-$report = "report.txt"
-Write-Host "---Windows-Script Security-check---"
-"---Windows-Script Security-check---" | Out-File $report -Encoding UTF8
 
-#1 Check Firewall
-$firewall = Get-NetFireWallProfile
-if ($firewall.Enabled -contains $false) {
-	Write-Host "[WARNING] Firewall is OFF in one or more of the profiles [FIX] > Turn it/them on"
-    "[WARNING] Firewall is OFF in one or more of the profiles [FIX] > Turn it/them on" | Out-File $report -Append -Encoding UTF8
+
+
+$windowsVersion = (Get-CimInstance Win32_OperatingSystem).Caption
+
+## If condition to see if the user is executing the script on a windows 11 or 11
+
+if ($windowsVersion -notlike "*Windows 10*" -and $windowsVersion -notlike "*Windows 11*")
+{
+    "[ERROR] This script can only be executed on Windows 10/11"
+    "$env:USERNAME is using $windowsVersion"
+    exit 1
+}
+
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$principal = [Security.Principal.WindowsPrincipal]$identity 
+$isAdmin = $principal.IsInRole([Security.Principal.WindowsBuiltInROle]::Administrator)
+
+if ($isAdmin -eq $false) {
+    "[ERROR] You need to run this script as Administrator"
+    exit 1 
+}
+
+try{
+$fireWall =  (Get-NetFirewallProfile).Enabled
+
+if ($fireWall -contains "True" -and $fireWall -notcontains "False" -and $fireWall -notcontains "NotConfigured") 
+{
+  Write-Host -ForegroundColor Green "[OK] All Firewall Profiles are turned on" 
 }
 else {
-	Write-Host "[CORRECT] All Firewall profiles are configured correct > no need to change anything"   
-"[CORRECT] All Firewall profiles are configured correct > no need to change anything" | Out-File $report -Append -Encoding UTF8
+    Write-Host -ForegroundColor Red "[WARNING] One or more Firewall Profiles might not be configured or turned OFF"
+}
+}
+catch{
+     Write-Host -ForegroundColor Red "[ERROR] Could not check Firewall Profiles status"
 }
 
-#2 Check UAC
+try{
+$rtp = (Get-MpComputerStatus).RealTimeProtectionEnabled
+
+if ($rtp -eq $true)
+{
+    Write-Host -ForegroundColor Green "[OK] Real-Time Protection is turned ON"
+}
+
+else {
+    Write-Host -ForegroundColor Red "[WARNING] Real-Time Protection is turned OFF"
+}
+}
+catch{
+    Write-Host -ForegroundColor Red "[ERROR] Could not check Real-Time Protection status"
+}
+
+
+try{
+$signatureAge = (Get-MpComputerStatus).AntivirusSignatureAge
+
+
+if ($signatureAge -le 3 )
+{
+    
+    Write-Host -ForegroundColor Green "[OK] Windows-Defender is running on the latest version"
+}
+
+else {
+    Write-Host -ForegroundColor Red "[WARNING] Your Windows-Defender needs to update"
+}
+}
+catch{
+   Write-Host -ForegroundColor Red "[ERROR] Could not check Signature Age status"
+}
+
+
+## UAC - a popup screen that  asks "If you want this app to make changes"
+try{
 $uac = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System").EnableLUA
-if ($uac -eq 1) {
-	Write-Host "[CORRECT] UAC is enabled > no need to change anything"
-   "[CORRECT] UAC is enabled > no need to change anything" | Out-File $report -Append -Encoding UTF8
+
+if ($uac -eq 1)
+{
+    Write-Host -ForegroundColor Green "[OK] User Account Control is turned ON"
 }
 else {
-	Write-Host "[WARNING] UAC is turned OFF [FIX] > Turn it on"
-  "[WARNING] UAC is turned OFF [FIX] > Turn it on" | Out-File $report -Append -Encoding UTF8
+    Write-Host -ForegroundColor Red "[WARNING] User Account Control is turned OFF"
+}
+}
+catch {
+   Write-Host -ForegroundColor Red "[ERROR] Could not check UAC status"
+}
+## SmBv1 användes förut för att dela filer och skrivare över ett nätverk. 
+## Dåligt då den inte krypterar det som skickas och många säkerhetshål som wannacry utnyttjade
+
+
+try{
+$smb1 = (Get-SmbServerConfiguration).EnableSMB1Protocol
+
+if ($smb1 -eq $false)
+{
+    Write-Host -ForegroundColor Grenn "[OK] SMBv1 is turned OFF"
 }
 
-#3 Check Windows Defender
-$defender = (Get-MpComputerStatus).RealTimeProtectionEnabled
-if ($defender -eq $true) {
-	Write-Host "[CORRECT] Your Windows-Defender real-time protection is ON > no need to change anything"
-    "[CORRECT] Your Windows-Defender real-time protection is ON > no need to change anything" | Out-File $report -Append -Encoding UTF8
-}
 else {
-	Write-Host "[WARNING] Windows-Defender real-time protection is OFF [FIX] > Turn it on"
-    "[WARNING] Windows-Defender real-time protection is OFF [FIX] > Turn it on" | Out-File $report -Append -Encoding UTF8
+    Write-Host -ForegroundColor Red "[WARNING] SMBv1 is turned ON"
+
+}
+} 
+catch {
+   Write-Host -ForegroundColor Red "[ERROR] Could not check SMBv1 status"
 }
 
-#4 Check Guest account
-$guest = Get-localUser | Where-Object {$_.Name -eq "Guest"}
-if ($guest.Enabled -eq $true) {
-	Write-Host "[WARNING] Guest account is enabled [FIX] > Disable Guest account"
-    "[WARNING] Guest account is enabled [FIX] > Disable Guest account" | Out-File $report -Append -Encoding UTF8
+
+## Hide extensions is simply if Windows hides the end om a file name (Ex) .exe 
+## When executing Get-ItemPropert "-----" there can be two values either 1 or 0.
+## 0 implies that hide extensions is turned off >> 
+try{
+$hideExtensions = (Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced").HideFileExt
+
+if ($hideExtensions -eq 0)
+{
+   Write-Host -ForegroundColor Green "[OK] Hide Extensions is turned OFF" 
 }
+
 else {
-	Write-Host "[CORRECT] Guest account is disabled > no need to change anything"
-    "[CORRECT] Guest account is disabled > no need to change anything" | Out-File $report -Append -Encoding UTF8
+    Write-Host -ForegroundColor Red "[WARNING] Hide Extensions are turned ON"
+}
+}
+catch {
+    Write-Host -ForegroundColor Red "[ERROR] Could check Hide Extensions status"
 }
 
-#5 Check Remote Desktop
-$remotedesktop = (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server").fDenyTSConnections
-if ($remotedesktop -eq 1) {
-	Write-Host "[CORRECT] Remote Desktop is disabled > no need to change anything"
-    "[CORRECT] Remote Desktop is disabled > no need to change anything" | Out-File $report -Append -Encoding UTF8
+
+
+## Checks whether CFA (Control Folder Access is on) if its on can only trysed programs make changes to maps
+## Ex. Documents
+
+try{
+$cfa = (Get-MpPreference).EnableControlledFolderAccess
+
+if ($cfa -eq 1)
+{
+   Write-Host -ForegroundColor Green "[OK] Controll Folder Access is turned ON"
 }
+
 else {
-	Write-Host "[WARNING] Remote Desktop is ENABLED [FIX] > Disable it if it's not being used"
-    "[WARNING] Remote Desktop is ENABLED [FIX] > Disable it if it's not being used" | Out-File $report -Append -Encoding UTF8
+   Write-Host -ForegroundColor Red "[WARNING] Control Folder Access is turned OFF"
 }
 
-#6 Check hidden file extensions
-$ext = (Get-ItemProperty "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced").HideFileExt
-if ($ext -eq 0) {
-	Write-Host  "[CORRECT] File extensions are being shown > no need to change anything"
-    "[CORRECT] File extensions are being shown > no need to change anything" | Out-File $report -Append -Encoding UTF8
-}
-else {
-	Write-Host "[WARNING] File extensions are not being shown, they are currently HIDDEN [FIX] > Show them (Helps to spot possible fake files)"
-    "[WARNING] File extensions are not being shown, they are currently HIDDEN [FIX] > Show them (Helps to spot possible fake files)" | Out-File $report -Append -Encoding UTF8
 }
 
-""
-"The script has been executed. Check the report.txt file"
+catch {
+   Write-Host -ForegroundColor Red "[ERROR] Could not check Control Folder Access status"
+}
