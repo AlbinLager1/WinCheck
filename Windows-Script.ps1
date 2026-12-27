@@ -5,8 +5,7 @@ param ([switch]$Version,
        [switch]$Help
 )
 $ErrorActionPreference = "Stop"
-## Report.txt file 
-$report = "report.txt"
+## $report = "report.txt" 
        
 function Write-Result{
     param ([STRING]$reportText
@@ -102,7 +101,7 @@ $signatureAge = (Get-MpComputerStatus).AntivirusSignatureAge
 if ($signatureAge -le 3 )
 {
     
-    Write-Host -ForegroundColor Green "[OK] Windows-Defender is running on the latest version"
+    Write-Host -ForegroundColor Green "[OK] Defender virus definitions are up to date"
 }
 
 else {
@@ -138,7 +137,7 @@ $smb1 = (Get-SmbServerConfiguration).EnableSMB1Protocol
 
 if ($smb1 -eq $false)
 {
-    Write-Host -ForegroundColor Grenn "[OK] SMBv1 is turned OFF"
+    Write-Host -ForegroundColor Green "[OK] SMBv1 is turned OFF"
 }
 
 else {
