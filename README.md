@@ -20,6 +20,8 @@ It only reads settings and never changes anything on your computer.
 
 ![Windows-Script running in a terminal and showing the result of each check](images/screenshot.png)
 
+![Flowchart of how the script checks each security setting](images/flowchart.png)
+
 ## Requirements
 
 - Windows 10/11
