@@ -7,13 +7,9 @@ param ([switch]$Version,
 $ErrorActionPreference = "Stop"
 ## $report = "report.txt" 
        
-function Write-Result{
-    param ([STRING]$reportText
-
-    )
 
 
-}
+
 if ($Version)
 {
     "Windows-Script.ps1 V1.0"
@@ -22,9 +18,9 @@ if ($Version)
 
 if ($Help)
 {
-    "Windows-Script - Creates a report regarding Windows security settings"
-    "The script scans the current windows settings and afterwards creates the report.txt file"
-    "In the report.txt file the user will be able to see which settings might need to be changed to optimize security"
+    "Windows-Script - Checks Windows security settings"
+    "The script scans the current Windows settings and shows the results in the terminal"
+    "The results show which settings might need to be changed to optimize security"
     "Usage:"
     ".\Windows-Script.ps1          Runs the script"
     ".\Windows-Script.ps1 -Help    Shows the help output"
@@ -128,8 +124,8 @@ else {
 catch {
    Write-Host -ForegroundColor Red "[ERROR] Could not check UAC status"
 }
-## SmBv1 användes förut för att dela filer och skrivare över ett nätverk. 
-## Dåligt då den inte krypterar det som skickas och många säkerhetshål som wannacry utnyttjade
+## SMBv1 was previously used to share files and printers over a network. 
+## It is bad because it does not encrypt what is sent and has many security holes, which WannaCry exploited
 
 
 try{
@@ -166,7 +162,7 @@ else {
 }
 }
 catch {
-    Write-Host -ForegroundColor Red "[ERROR] Could check Hide Extensions status"
+    Write-Host -ForegroundColor Red "[ERROR] Could not check Hide Extensions status"
 }
 
 
@@ -179,15 +175,15 @@ $cfa = (Get-MpPreference).EnableControlledFolderAccess
 
 if ($cfa -eq 1)
 {
-   Write-Host -ForegroundColor Green "[OK] Controll Folder Access is turned ON"
+   Write-Host -ForegroundColor Green "[OK] Controlled Folder Access is turned ON"
 }
 
 else {
-   Write-Host -ForegroundColor Red "[WARNING] Control Folder Access is turned OFF"
+   Write-Host -ForegroundColor Red "[WARNING] Controlled Folder Access is turned OFF"
 }
 
 }
 
 catch {
-   Write-Host -ForegroundColor Red "[ERROR] Could not check Control Folder Access status"
+   Write-Host -ForegroundColor Red "[ERROR] Could not check Controlled Folder Access status"
 }

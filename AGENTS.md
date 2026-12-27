@@ -41,9 +41,9 @@ The script runs top to bottom with no functions doing real work:
 
 To add a check, copy an existing `try`/`catch` block and keep the same `[OK]`/`[WARNING]`/`[ERROR]` prefixes and colors.
 
-## In-progress state: report file
+## In-progress state: output helper
 
-Earlier versions wrote every result to `report.txt` (UTF-8, via `Out-File -Append -Encoding UTF8`) alongside console output. The current script only writes to the console: `$report` is unused and `Write-Result` is an empty stub, apparently meant to become a shared output helper. `README.md` and the `-Help` text still tell users to open `report.txt`. Keep these in sync when changing how output works. `report.txt` is gitignored.
+Earlier versions wrote every result to `report.txt` (UTF-8, via `Out-File -Append -Encoding UTF8`) alongside console output. The current script only writes to the console: `$report` is commented out and `Write-Result` is an empty stub, apparently meant to become a shared output helper. `README.md` and the `-Help` text describe terminal output only. Keep these in sync when changing how output works. `report.txt` is still gitignored.
 
 ## Conventions
 
