@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
@@ -41,11 +41,19 @@ The script runs top to bottom with no functions doing real work:
 
 To add a check, copy an existing `try`/`catch` block and keep the same `[OK]`/`[WARNING]`/`[ERROR]` prefixes and colors.
 
-## In-progress state: output helper
 
-Earlier versions wrote every result to `report.txt` (UTF-8, via `Out-File -Append -Encoding UTF8`) alongside console output. The current script only writes to the console: `$report` is commented out and `Write-Result` is an empty stub, apparently meant to become a shared output helper. `README.md` and the `-Help` text describe terminal output only. Keep these in sync when changing how output works. `report.txt` is still gitignored.
 
 ## Conventions
 
 - Comments sometimes use Swedish. User-facing output is English.
 - Work goes through PRs to `main` (often from a `dev` branch).
+
+
+## Rules for AI agents
+
+- Never change Windows settings. The script must only read them.
+- Never push directly to `main`. Always use a branch and a pull request.
+- Never add passwords, tokens or personal data to the repository.
+- Do not remove the administrator or Windows version checks.
+- Do not add external modules without asking first.
+- A human must test and review every change before it is merged.
