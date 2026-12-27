@@ -1,4 +1,9 @@
 # Windows-Script
+## Purpose and goal: 
+
+This project was built because I was limited when it came to securing my PC. I only use Windows Defender as an anti virus program which is the main reason why I wanted to optimize my PC as much as I could and make it as secure as possible.
+
+The main goal was to make a script that could check settings related to security.
 
 A PowerShell script that checks Windows security settings and reports what should be changed
 
@@ -27,6 +32,11 @@ It only reads settings and never changes anything on your computer.
 - Windows 10/11
 - PowerShell 5.1 or a later version
 - The script must be executed as an administrator
+
+## Installation 
+1. On my github page press the **Code** button that is green 
+2. Choose the option **Download ZIP**
+3. After downloading, extract the file (ZIP)
 
 ## How to run the script
 
