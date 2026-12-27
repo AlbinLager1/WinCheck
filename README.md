@@ -16,6 +16,10 @@ The script checks these settings:
 
 It only reads settings and never changes anything on your computer.
 
+## Screenshot
+
+![Windows-Script running in a terminal and showing the result of each check](images/screenshot.png)
+
 ## Requirements
 
 - Windows 10/11

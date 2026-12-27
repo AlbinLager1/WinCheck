@@ -7,13 +7,9 @@ param ([switch]$Version,
 $ErrorActionPreference = "Stop"
 ## $report = "report.txt" 
        
-function Write-Result{
-    param ([STRING]$reportText
-
-    )
 
 
-}
+
 if ($Version)
 {
     "Windows-Script.ps1 V1.0"
