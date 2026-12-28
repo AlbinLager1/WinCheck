@@ -1,4 +1,4 @@
-# Windows-Script
+# WinCheck 
 ## Purpose and goal: 
 
 This project was built because I was limited when it came to securing my PC. I only use Windows Defender as an anti virus program which is the main reason why I wanted to optimize my PC as much as I could and make it as secure as possible.
